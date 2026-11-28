@@ -324,6 +324,15 @@ impl PySpscRing {
     }
 }
 
+// CPython allocates every object (and the pyclass contents inside it) on a 16-byte boundary; a pyclass
+// whose contents need a larger alignment is undefined behaviour (debug builds abort with a misaligned
+// pointer dereference, release builds run silently on a misaligned address). Hold such data in a Box.
+const _: () = assert!(core::mem::align_of::<PyKernel>() <= 16);
+const _: () = assert!(core::mem::align_of::<PyKernelStats>() <= 16);
+const _: () = assert!(core::mem::align_of::<PyScheduler>() <= 16);
+const _: () = assert!(core::mem::align_of::<PySysTimer>() <= 16);
+const _: () = assert!(core::mem::align_of::<PySpscRing>() <= 16);
+
 /// Register ALICE-RTOS Python module
 #[pymodule]
 fn alice_rtos(m: &Bound<'_, PyModule>) -> PyResult<()> {
